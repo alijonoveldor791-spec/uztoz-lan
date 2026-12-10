@@ -4,7 +4,7 @@
 [Setup]
 AppId=UstozLAN{#Role}
 AppName=Ustoz LAN {#Role}
-AppVersion=0.2.1
+AppVersion=0.3.0
 DefaultDirName={autopf}\Ustoz LAN {#Role}
 PrivilegesRequired=admin
 OutputDir=installers
@@ -15,6 +15,9 @@ CloseApplications=yes
 
 [Files]
 Source: "dist\UstozLAN-{#Role}.exe"; DestDir: "{app}"; Flags: ignoreversion
+#if Role == "Student"
+Source: "browser-extension\*"; DestDir: "{app}\browser-extension"; Flags: ignoreversion recursesubdirs createallsubdirs
+#endif
 
 [Icons]
 Name: "{commondesktop}\Ustoz LAN {#Role}"; Filename: "{app}\UstozLAN-{#Role}.exe"

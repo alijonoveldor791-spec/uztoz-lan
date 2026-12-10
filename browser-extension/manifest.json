@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Ustoz LAN — faol sahifa",
+  "version": "0.3.0",
+  "description": "Student ulashishni yoqqanda faol sahifa manzilini mahalliy Student dasturiga yuboradi.",
+  "minimum_chrome_version": "120",
+  "permissions": ["tabs", "storage", "alarms"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_popup": "popup.html", "default_title": "Ustoz LAN ulashish holati"}
+}

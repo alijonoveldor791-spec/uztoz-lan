@@ -9,6 +9,7 @@ from tkinter import messagebox, simpledialog
 
 from pairing import discover, valid_join_code
 from bridge import create_bridge
+from monitor import StudentMonitor
 
 
 def main():
@@ -24,6 +25,35 @@ def main():
     window.title('Ustoz LAN — Student')
     label = tk.Label(window, text='Teacher avtomatik qidirilmoqda…', padx=25, pady=25)
     label.pack()
+    sharing = tk.Label(window, text='Ulashish o‘chirilgan', fg='#8a4400', wraplength=480)
+    sharing.pack(pady=10)
+    monitor = StudentMonitor(on_status=lambda text: window.after(0, lambda: sharing.config(text=text)))
+    controls = tk.Frame(window)
+    controls.pack(pady=10)
+
+    def start_monitoring():
+        if messagebox.askyesno('Sinfga ekran ulashish',
+                'Asosiy ekraningiz, faol dastur nomi va oyna sarlavhasi Teacher’da ko‘rinadi. '
+                'Brauzer kengaytmasi ulangan bo‘lsa, faol sahifa havolasi ham yuboriladi. Boshlaysizmi?'):
+            monitor.start()
+
+    start_button = tk.Button(controls, text='Ekran va faoliyatni ulashish', command=start_monitoring, state='disabled')
+    start_button.pack(side='left', padx=5)
+    tk.Button(controls, text='Ulashishni to‘xtatish', command=monitor.stop).pack(side='left', padx=5)
+    tk.Label(window, text='Ulashish faqat yuqoridagi tugma orqali yoqiladi.\n'
+             'To‘xtatilganda ekran, faol dastur va havola yuborilishi to‘xtaydi.', wraplength=480).pack(pady=5)
+
+    def copy_extension_token():
+        window.clipboard_clear()
+        window.clipboard_append(monitor.token)
+        messagebox.showinfo('Brauzerni ulash', 'Token nusxalandi. Ustoz LAN brauzer kengaytmasiga joylang.\n'
+                            'Token faqat shu Student oynasi ochiq turganida amal qiladi.')
+
+    try:
+        monitor.serve_extension()
+        tk.Button(window, text='Brauzer kengaytmasi uchun tokenni nusxalash', command=copy_extension_token).pack(pady=10)
+    except OSError:
+        tk.Label(window, text='Brauzer ulanish porti band. Boshqa Student nusxasini yoping.').pack()
 
     def finish(url=None, error=None):
         if error:
@@ -31,6 +61,7 @@ def main():
             return
         label.config(text='Teacher tasdiqlandi. Sinfga avtomatik kirilmoqda.\n'
                      'Ulanish ishlashi uchun ushbu oynani ochiq qoldiring.')
+        start_button.config(state='normal')
         tk.Button(window, text='Sinfni ochish', command=lambda: webbrowser.open(url)).pack(pady=15)
         webbrowser.open(url)
 
@@ -45,7 +76,7 @@ def main():
                     actual = hashlib.sha256(tls.getpeercert(binary_form=True)).hexdigest()
             if actual != expected:
                 raise RuntimeError('Teacher sertifikati mos kelmadi. Ulanish bekor qilindi.')
-            bridge, url = create_bridge(host, port, expected, join_password=password)
+            bridge, url = create_bridge(host, port, expected, join_password=password, on_login=monitor.attach_session)
             threading.Thread(target=bridge.serve_forever, daemon=True).start()
             window.after(0, lambda: finish(url=url))
         except Exception as exc:
@@ -53,6 +84,7 @@ def main():
             window.after(0, lambda: finish(error=error))
     threading.Thread(target=connect, daemon=True).start()
     window.mainloop()
+    monitor.close()
 
 
 if __name__ == '__main__':

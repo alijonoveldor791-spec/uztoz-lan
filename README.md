@@ -16,6 +16,26 @@ Barcha kompyuterlar bir LAN/Wi-Fi tarmog‘ida, Windows tarmoq turi **Private** 
 
 Teacher va Student brauzer bilan vaqtinchalik localhost ko‘prigi orqali ishlaydi; ko‘prikning Teacher bilan aloqasi sertifikati tekshirilgan TLS orqali o‘tadi. Dastur oynalari ochiq turishi kerak. Dastur tugmasi orqali ochilganda sertifikat ogohlantirishi chiqmaydi.
 
+## Sinf ekranlari va faoliyat
+
+Student dasturi oynasida **Ekran va faoliyatni ulashish** tugmasini bosing va tasdiqlang. Oynada ulashish holati va **Ulashishni to‘xtatish** tugmasi doim mavjud. Dastur avtomatik yoki yashirin kuzatuvni boshlamaydi.
+
+Teacher sahifasidagi **Sinf ekranlari** bo‘limida har bir ulangan Student alohida kartochkada ko‘rinadi. Asosiy monitor ekrani taxminan har 2 soniyada yangilanadi. Kartochka ustiga kursor olib borsangiz, faol dastur nomi (masalan, `chrome.exe`), oyna sarlavhasi, mavjud bo‘lsa faol sahifa havolasi va oxirgi 6 faoliyat yozuvi chiqadi. Kartochkani bosing yoki klaviaturada Enter bosing — katta ko‘rinish ochiladi. Faoliyat taxminan har 2 soniyada olinadi; juda tez ochilib yopilgan oynalar qayd etilmasligi mumkin.
+
+Ekran tasvirlari diskka yozilmaydi. Har bir Student sessiyasi uchun oxirgi 50 faoliyat o‘zgarishi Teacher RAMida saqlanadi. Bir xil faoliyat takroriy yozuv hosil qilmaydi. Ulashish to‘xtatilganda joriy ekran va faoliyat uzatilmaydi; avvalgi qisqa faoliyat ro‘yxati Teacher sessiyasi davomida qoladi. Aloqa uzilsa, eskirgan tasvir 5 soniyadan, faoliyat 8 soniyadan keyin jonli deb ko‘rsatilmaydi. Boshqa Student’lar bu ma’lumotlarni ko‘ra olmaydi.
+
+### Chrome yoki Edge’da aniq havolani ulashish
+
+1. Student kompyuterida `chrome://extensions` yoki `edge://extensions` sahifasini oching va **Developer mode** ni yoqing.
+2. **Load unpacked** orqali loyiha ichidagi `browser-extension` papkasini tanlang. O‘rnatilgan nusxada bu papka Student dasturining Program Files ichidagi katalogida bo‘ladi.
+3. Student oynasida **Brauzer kengaytmasi uchun tokenni nusxalash** tugmasini bosing.
+4. Brauzerdagi Ustoz LAN kengaytmasini oching, tokenni joylang va **Ulash** ni bosing. So‘ng veb-sahifaga o‘ting.
+5. Student’da ekran ulashishni yoqing. Kengaytmaning `ON` belgisi faol havola yuborilayotganini bildiradi; holat davriy yangilanadi. Student qayta ishga tushirilganda yangi tokenni kengaytmaga joylang.
+
+Kengaytma faqat fokusdagi brauzerning faol sahifa manzilini yuboradi; inkognito oynalari, sahifa tarkibi va brauzerning avvalgi tarixi olinmaydi. URL ichidagi login/parol, so‘rov parametrlari va `#fragment` yuborilmaydi. Kengaytmasiz ekran, dastur va oyna sarlavhasi ishlaydi, aniq URL o‘rnida kengaytmani ulash xabari ko‘rinadi. Ushbu kengaytma Chrome/Edge uchun tayyorlangan; Firefox qo‘llanmaydi.
+
+Kengaytma Student bilan faqat `127.0.0.1:38766` orqali va alohida tasodifiy token bilan gaplashadi; bu port uchun LAN firewall qoidasi ochilmaydi. Student’da ulashish o‘chirilganida havola qabul qilinmaydi.
+
 ## O‘chirish himoyasi
 
 O‘rnatish va olib tashlash Windows administrator ruxsatini talab qiladi. Dastur Program Files ichiga o‘rnatiladi. O‘quvchilarga **Standard user** hisobini bering va administrator parolini bermang. Sinf paroli Windows administrator parolidan boshqa bo‘lsin.
@@ -37,6 +57,8 @@ python -m unittest -v
 
 EXE fayllari `dist`, o‘rnatgichlar `installers` katalogida. O‘rnatilgan nusxalar Python yoki internet talab qilmaydi. Ishlab chiqishda `START_TEACHER.bat` va `START_STUDENT.bat` ishlatiladi; ular Python paketlarini yuklaydi, firewall qoidalarini yaratmaydi.
 
+Brauzer interfeysi testini ham bajarish uchun ixtiyoriy `playwright` paketini va Chromium’ni o‘rnating: `python -m pip install playwright`, so‘ng `python -m playwright install chromium`. Ular bo‘lmasa brauzer testi o‘tkazib yuboriladi; qolgan server va agent testlari bajariladi.
+
 Xabar, havola va fayl almashish mavjud. Papka fayllari alohida yuboriladi; papka tuzilmasi avtomatik tiklanmaydi. Sessiya va xabarlar RAMda. Yuklash limiti 256 MB; umumiy disk kvotasi yo‘q.
 
-Ekran faqat foydalanuvchi tugmani bosib brauzer ruxsatini berganda ulashiladi. Yashirin kuzatuv yoki masofadan boshqarish yo‘q. EXE fayllari raqamli imzolanmagan. Flask/Werkzeug serveri kichik nazoratli LAN uchun; ko‘p kompyuterli sinf sinovi alohida bajarilishi kerak.
+Ekran Student dasturidagi tasdiq bilan yoki alohida brauzer ekran tanlash ruxsati bilan ulashiladi. Masofadan sichqoncha/klaviatura boshqarish yo‘q. EXE fayllari raqamli imzolanmagan. Flask/Werkzeug serveri kichik nazoratli LAN uchun; ko‘p kompyuterli sinf sinovi alohida bajarilishi kerak.

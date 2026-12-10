@@ -10,7 +10,7 @@ from flask import Flask, Response, abort, request
 from werkzeug.serving import make_server
 
 
-def create_bridge(host, port, fingerprint, join_password=None):
+def create_bridge(host, port, fingerprint, join_password=None, on_login=None):
     app = Flask(__name__)
     app.config['MAX_CONTENT_LENGTH'] = 256 * 1024 * 1024
     token = secrets.token_urlsafe(32)
@@ -42,9 +42,13 @@ def create_bridge(host, port, fingerprint, join_password=None):
                 upstream.read()
                 if upstream.status != 302:
                     return Response('Kirish amalga oshmadi. Student dasturini qayta oching.', status=upstream.status)
+                session_cookies = []
                 for name, value in upstream.getheaders():
                     if name.lower() == 'set-cookie':
                         response.headers.add(name, value)
+                        session_cookies.append(value.split(';', 1)[0])
+                if on_login:
+                    on_login('; '.join(session_cookies), lambda: PinnedConnection(host, port, context=context, timeout=5))
             except (OSError, http.client.HTTPException):
                 return Response('Teacher bilan xavfsiz aloqa uzildi.', status=502)
             finally:
