@@ -9,6 +9,10 @@ import time
 PORT = 38765
 
 
+def valid_join_code(code):
+    return isinstance(code, str) and 2 <= len(code) <= 6
+
+
 def key_for(password):
     return hashlib.pbkdf2_hmac('sha256', password.encode(), b'Ustoz-LAN-discovery-v1', 200000)
 

@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 import server
 from bridge import create_bridge
-from pairing import key_for, signature
+from pairing import key_for, signature, valid_join_code
 from werkzeug.security import generate_password_hash
 
 
@@ -17,7 +17,7 @@ class SecurityTests(unittest.TestCase):
         server.clients.clear()
         server.attempts.clear()
         server.app.config['TESTING'] = True
-        server.app.config['JOIN_HASH'] = generate_password_hash('classroom-password')
+        server.app.config['JOIN_HASH'] = generate_password_hash('ab1234')
         self.client = server.app.test_client()
 
     def login(self, role, password, address='127.0.0.1', origin='http://localhost'):
@@ -25,24 +25,37 @@ class SecurityTests(unittest.TestCase):
                                 headers={'Origin': origin}, environ_overrides={'REMOTE_ADDR': address})
 
     def test_student_password_does_not_grant_teacher(self):
-        self.assertEqual(self.login('Teacher', 'classroom-password').status_code, 403)
-        self.assertEqual(self.login('Student', 'classroom-password').status_code, 302)
+        self.assertEqual(self.login('Teacher', 'ab1234').status_code, 403)
+        self.assertEqual(self.login('Student', 'ab1234').status_code, 302)
         self.assertEqual(self.client.get('/state').json['clients'][0]['role'], 'Student')
+
+    def test_code_length_boundaries(self):
+        for code in ('12', 'abc', '1234', 'abc12', 'ab1234'):
+            with self.subTest(code=code):
+                self.assertTrue(valid_join_code(code))
+                server.app.config['JOIN_HASH'] = generate_password_hash(code)
+                self.assertEqual(self.login('Student', code).status_code, 302)
+        for code in ('', '1', '1234567', 'old-long-password'):
+            with self.subTest(code=code):
+                self.assertFalse(valid_join_code(code))
+                server.app.config['JOIN_HASH'] = generate_password_hash(code)
+                self.assertEqual(self.login('Student', code).status_code, 403)
+        self.assertEqual(len(server.PIN), 6)
 
     def test_teacher_is_local_only(self):
         self.assertEqual(self.login('Teacher', server.PIN, '192.168.1.4').status_code, 403)
         self.assertEqual(self.login('Teacher', server.PIN).status_code, 302)
 
     def test_cross_origin_login_blocked(self):
-        self.assertEqual(self.login('Student', 'classroom-password', origin='https://evil.example').status_code, 403)
+        self.assertEqual(self.login('Student', 'ab1234', origin='https://evil.example').status_code, 403)
 
     def test_failed_passwords_are_rate_limited(self):
         for _ in range(5):
             self.assertEqual(self.login('Student', 'wrong').status_code, 403)
-        self.assertEqual(self.login('Student', 'classroom-password').status_code, 429)
+        self.assertEqual(self.login('Student', 'ab1234').status_code, 429)
 
     def test_discovery_authenticates_certificate_and_nonce(self):
-        key = key_for('classroom-password')
+        key = key_for('ab1234')
         body = {'nonce': 'one', 'fingerprint': 'certificate'}
         signed = signature(key, body)
         self.assertNotEqual(signed, signature(key, {**body, 'nonce': 'two'}))
@@ -61,7 +74,7 @@ class SecurityTests(unittest.TestCase):
                 with context.wrap_socket(raw, server_hostname='localhost') as tls:
                     fingerprint = hashlib.sha256(tls.getpeercert(binary_form=True)).hexdigest()
             for pin, expected in ((fingerprint, 200), ('0' * 64, 502)):
-                bridge, url = create_bridge('127.0.0.1', upstream.server_port, pin, 'classroom-password')
+                bridge, url = create_bridge('127.0.0.1', upstream.server_port, pin, 'ab1234')
                 threading.Thread(target=bridge.serve_forever, daemon=True).start()
                 try:
                     browser = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))

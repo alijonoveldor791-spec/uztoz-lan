@@ -5,10 +5,12 @@ Teacher va Student uchun Windows dasturi. Teacher bir marta umumiy sinf parolini
 ## O‘rnatish
 
 1. `installers/UstozLAN-Teacher-Setup.exe` ni o‘qituvchi kompyuteriga administrator sifatida o‘rnating.
-2. Teacher dasturini odatdagi o‘qituvchi Windows hisobida oching. Kamida 12 belgilik umumiy parolni ikki marta kiriting. Teacher oynasini ochiq qoldiring.
+2. Teacher dasturini odatdagi o‘qituvchi Windows hisobida oching. 2–6 belgilik umumiy kodni ikki marta kiriting. Raqamlar va harflar qabul qilinadi. Teacher oynasini ochiq qoldiring.
 3. `installers/UstozLAN-Student-Setup.exe` ni o‘quvchi kompyuterlariga administrator sifatida o‘rnating. Student dasturida umumiy parolni kiriting.
 4. Student Teacherni qidiradi, sertifikatini tekshiradi va brauzerni ochadi. Kompyuter nomi bilan avtomatik kiradi; parol faqat dastur boshida bir marta kiritiladi.
 5. Teacher oynasidagi tugma boshqaruv sahifasini ochadi. Teacher kirish kodi shu oynada ko‘rinadi va har ishga tushganda yangilanadi. Umumiy sinf paroli esa saqlanadi.
+
+Avvalgi versiya sozlamalari mavjud bo‘lsa, yangilangan Teacher birinchi ochilishda 2–6 belgilik yangi kodni so‘raydi. Student dasturida ham shu yangi koddan foydalaning. Teacherning vaqtinchalik boshqaruv kodi 6 belgidan iborat.
 
 Barcha kompyuterlar bir LAN/Wi-Fi tarmog‘ida, Windows tarmoq turi **Private** bo‘lishi kerak. Teacher o‘rnatgichi faqat Private tarmoq uchun TCP 8765 va UDP 38765 firewall qoidalarini yaratadi. Routerdagi client/AP isolation yoki alohida VLAN avtomatik qidiruvga to‘sqinlik qilishi mumkin.
 

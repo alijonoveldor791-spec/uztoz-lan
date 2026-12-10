@@ -4,7 +4,7 @@
 [Setup]
 AppId=UstozLAN{#Role}
 AppName=Ustoz LAN {#Role}
-AppVersion=0.2.0
+AppVersion=0.2.1
 DefaultDirName={autopf}\Ustoz LAN {#Role}
 PrivilegesRequired=admin
 OutputDir=installers

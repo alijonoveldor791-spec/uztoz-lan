@@ -7,15 +7,18 @@ import tkinter as tk
 import webbrowser
 from tkinter import messagebox, simpledialog
 
-from pairing import discover
+from pairing import discover, valid_join_code
 from bridge import create_bridge
 
 
 def main():
     window = tk.Tk()
     window.withdraw()
-    password = simpledialog.askstring('Ustoz LAN — Student', 'Sinfning umumiy parolini kiriting:', show='*')
+    password = simpledialog.askstring('Ustoz LAN — Student', 'Sinfning umumiy kodini kiriting (2–6 belgi):', show='*')
     if not password:
+        return
+    if not valid_join_code(password):
+        messagebox.showerror('Kod', 'Kod 2 tadan 6 tagacha belgidan iborat bo‘lishi kerak.')
         return
     window.deiconify()
     window.title('Ustoz LAN — Student')

@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 from werkzeug.security import generate_password_hash
 
-from pairing import advertise, key_for
+from pairing import advertise, key_for, valid_join_code
 from bridge import create_bridge
 
 
@@ -25,18 +25,19 @@ def main():
     directory.mkdir(parents=True, exist_ok=True)
     config = directory / 'teacher.json'
     import json
-    if not config.exists():
-        password = simpledialog.askstring('Teacher sozlash', 'Sinf uchun umumiy parol (kamida 12 belgi):', show='*')
+    settings = json.loads(config.read_text(encoding='utf-8')) if config.exists() else {}
+    if not 2 <= settings.get('code_length', 0) <= 6:
+        password = simpledialog.askstring('Teacher sozlash', 'Sinf uchun umumiy kod (2–6 belgi):', show='*')
         if not password:
             return
-        if len(password) < 12:
-            messagebox.showerror('Parol', 'Kamida 12 belgi kiriting.')
+        if not valid_join_code(password):
+            messagebox.showerror('Kod', 'Kod 2 tadan 6 tagacha belgidan iborat bo‘lishi kerak.')
             return
         confirm = simpledialog.askstring('Tasdiqlash', 'Umumiy parolni qayta kiriting:', show='*')
         if confirm != password:
             messagebox.showerror('Parol', 'Parollar mos kelmadi.')
             return
-        config.write_text(json.dumps({'join_hash': generate_password_hash(password), 'discovery_key': key_for(password).hex(), 'secret': secrets.token_hex(32)}), encoding='utf-8')
+        config.write_text(json.dumps({'join_hash': generate_password_hash(password), 'discovery_key': key_for(password).hex(), 'secret': secrets.token_hex(32), 'code_length': len(password)}), encoding='utf-8')
     settings = json.loads(config.read_text(encoding='utf-8'))
     cert_path, key_path = directory / 'teacher.crt', directory / 'teacher.key'
     if not cert_path.exists() or not key_path.exists():

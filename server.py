@@ -3,8 +3,9 @@ from pathlib import Path
 from flask import Flask, request, session, abort, send_from_directory, render_template_string
 from werkzeug.utils import secure_filename
 from werkzeug.security import check_password_hash
+from pairing import valid_join_code
 app=Flask(__name__); app.secret_key=secrets.token_hex(32); app.config['MAX_CONTENT_LENGTH']=256*1024*1024
-PIN=secrets.token_hex(4); JOIN=secrets.token_hex(3); root=Path(__file__).parent/'shared'; root.mkdir(exist_ok=True)
+PIN=secrets.token_hex(3); JOIN=secrets.token_hex(3); root=Path(__file__).parent/'shared'; root.mkdir(exist_ok=True)
 clients={}; messages=[]; uploads={}; frames={}
 attempts={}
 
@@ -22,7 +23,7 @@ def secure_response(response):
  response.headers['Referrer-Policy']='no-referrer'
  response.headers['Cache-Control']='no-store'
  return response
-HTML='''<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ustoz LAN</title><style>body{font:16px system-ui;background:#edf2f8;color:#17263c;max-width:1100px;margin:30px auto;padding:16px}section{background:white;border-radius:12px;padding:20px;margin:14px 0}button,input,select{font:inherit;padding:10px;margin:5px;border:1px solid #aab8ca;border-radius:7px}button{background:#174fa4;color:white;cursor:pointer}#screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}img{width:100%;background:#ddd}small{color:#52647a}</style><h1>Ustoz LAN · {{role}}</h1>{% if not role %}<section><form method="post" action="/login"><select name="role"><option>Student</option><option>Teacher</option></select><input name="name" placeholder="Ism yoki kompyuter nomi" required><input name="pin" placeholder="Kirish kodi" required><button>Kirish</button></form></section>{% else %}<section><b>{{name}}</b> · <a href="/logout">Chiqish</a><div id="people"></div></section><section><h2>Ma’lumot almashish</h2><select id="target"><option value="all">Barchaga</option></select><input id="msg" placeholder="Xabar yoki havola"><button onclick="send()">Yuborish</button><br><input type="file" id="files" multiple><input type="file" id="folder" webkitdirectory multiple><button onclick="upload()">Fayl / papka yuborish</button><div id="status"></div><div id="inbox"></div></section><section><h2>Ekran ulashish</h2><p>Ekran faqat o‘zingiz tanlaganingizda va ulashishni yoqqaningizda ko‘rinadi.</p><button onclick="start()">Ekranni ulashish</button><button onclick="stop()">Ulashishni to‘xtatish</button><small id="sharing"></small><div id="screens"></div></section><script>
+HTML='''<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ustoz LAN</title><style>body{font:16px system-ui;background:#edf2f8;color:#17263c;max-width:1100px;margin:30px auto;padding:16px}section{background:white;border-radius:12px;padding:20px;margin:14px 0}button,input,select{font:inherit;padding:10px;margin:5px;border:1px solid #aab8ca;border-radius:7px}button{background:#174fa4;color:white;cursor:pointer}#screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}img{width:100%;background:#ddd}small{color:#52647a}</style><h1>Ustoz LAN · {{role}}</h1>{% if not role %}<section><form method="post" action="/login"><select name="role"><option>Student</option><option>Teacher</option></select><input name="name" placeholder="Ism yoki kompyuter nomi" required><input name="pin" placeholder="Kirish kodi (2-6 belgi)" minlength="2" maxlength="6" required><button>Kirish</button></form></section>{% else %}<section><b>{{name}}</b> · <a href="/logout">Chiqish</a><div id="people"></div></section><section><h2>Ma’lumot almashish</h2><select id="target"><option value="all">Barchaga</option></select><input id="msg" placeholder="Xabar yoki havola"><button onclick="send()">Yuborish</button><br><input type="file" id="files" multiple><input type="file" id="folder" webkitdirectory multiple><button onclick="upload()">Fayl / papka yuborish</button><div id="status"></div><div id="inbox"></div></section><section><h2>Ekran ulashish</h2><p>Ekran faqat o‘zingiz tanlaganingizda va ulashishni yoqqaningizda ko‘rinadi.</p><button onclick="start()">Ekranni ulashish</button><button onclick="stop()">Ulashishni to‘xtatish</button><small id="sharing"></small><div id="screens"></div></section><script>
 const role={{role|tojson}}, me={{uid|tojson}};let stream=null,timer=null;const $=id=>document.getElementById(id);async function api(url,data){let r=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});if(!r.ok)throw Error('So‘rov bajarilmadi');return r.json()}
 async function send(){await api('/message',{target:$('target').value,text:$('msg').value});$('msg').value='';poll()}
 async function upload(){let fs=[...$('files').files,...$('folder').files];for(let f of fs){let d=new FormData();d.append('file',f);d.append('path',f.webkitRelativePath||f.name);d.append('target',$('target').value);let r=await fetch('/upload',{method:'POST',body:d});if(!r.ok){$('status').textContent='Yuklashda xato: '+f.name;return}}$('status').textContent=fs.length+' ta fayl yuborildi';poll()}
@@ -52,7 +53,7 @@ def login():
   valid=address in ('127.0.0.1','::1') and secrets.compare_digest(pin,PIN)
  elif role=='Student':
   hashed=app.config.get('JOIN_HASH')
-  valid=check_password_hash(hashed,pin) if hashed else secrets.compare_digest(pin,JOIN)
+  valid=valid_join_code(pin) and (check_password_hash(hashed,pin) if hashed else secrets.compare_digest(pin,JOIN))
  if not valid:abort(403)
  attempts.pop(address,None)
  session.clear()
