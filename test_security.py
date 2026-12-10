@@ -6,6 +6,7 @@ import ssl
 import threading
 import urllib.error
 import urllib.request
+import json
 import server
 from bridge import create_bridge
 from pairing import key_for, signature, valid_join_code
@@ -85,6 +86,15 @@ class SecurityTests(unittest.TestCase):
                         base = url.split('/_connect/')[0]
                         with browser.open(base + '/state') as response:
                             self.assertIn(b'Student', response.read())
+                        origin = {'Origin': base, 'Content-Type': 'application/json'}
+                        with browser.open(urllib.request.Request(base+'/camera/start',data=b'{}',headers=origin)) as response:
+                            camera_token = json.load(response)['token']
+                        with browser.open(urllib.request.Request(base+'/camera',data=b'\xff\xd8synthetic-camera',
+                                headers={**origin,'Content-Type':'image/jpeg','X-Camera-Token':camera_token})) as response:
+                            self.assertEqual(response.status,200)
+                        self.assertTrue(server.cameras)
+                        with browser.open(urllib.request.Request(base+'/camera/stop',data=b'{}',headers=origin)) as response:
+                            self.assertEqual(response.status,200)
                     else:
                         with self.assertRaises(urllib.error.HTTPError) as result:
                             browser.open(url)

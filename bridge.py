@@ -68,7 +68,7 @@ def create_bridge(host, port, fingerprint, join_password=None, on_login=None):
             abort(403)
         connection = PinnedConnection(host, port, context=context, timeout=30)
         headers = {'Host': f'{host}:{port}', 'Origin': f'https://{host}:{port}'}
-        for name in ('Content-Type', 'Cookie'):
+        for name in ('Content-Type', 'Cookie', 'X-Camera-Token'):
             if name in request.headers:
                 headers[name] = request.headers[name]
         # The private bridge token must never leave the local machine.

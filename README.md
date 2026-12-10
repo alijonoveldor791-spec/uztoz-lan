@@ -36,6 +36,16 @@ Kengaytma faqat fokusdagi brauzerning faol sahifa manzilini yuboradi; inkognito 
 
 Kengaytma Student bilan faqat `127.0.0.1:38766` orqali va alohida tasodifiy token bilan gaplashadi; bu port uchun LAN firewall qoidasi ochilmaydi. Student’da ulashish o‘chirilganida havola qabul qilinmaydi.
 
+## Kamera tasvirini ko‘rish
+
+Student brauzer sahifasidagi **📷 Kamerani ulashish** bo‘limida o‘quvchi ism-familiyasini kiritib saqlashi mumkin. Bu o‘quvchi kiritgan ism sifatida ko‘rsatiladi; shaxs avtomatik tasdiqlanmaydi. Yuzni tanish, yuzlarni solishtirish va biometrik ma’lumotlar bazasi mavjud emas.
+
+O‘quvchi **Kamerani ulashish** tugmasini bosib, brauzer kamera ruxsatini bergach, mahalliy ko‘rinish va ulashish holati chiqadi. Teacher kartochkasidagi **📷 Kamera** tugmasi faollashadi. Uni bosganda kamera tasviri va kiritilgan ism ko‘rinadi. Tasvir taxminan har 2 soniyada yangilanadi, ovoz uzatilmaydi, suratlar diskka yozilmaydi.
+
+**Kamerani to‘xtatish** kamera treklarini yopadi va serverdagi oxirgi tasvirni o‘chiradi. Sahifa yopilganda kamera ham to‘xtaydi. Aloqa uzilsa, eski tasvir 5 soniyadan keyin ko‘rsatilmaydi. Teacher kamerani masofadan yoqa olmaydi, boshqa Student’lar kamera tasvirini ko‘ra olmaydi. Har bir ulashish uchun alohida vaqtinchalik token ishlatiladi; to‘xtatilgan kamera uchun kechikib kelgan so‘rovlar rad etiladi.
+
+Brauzer sahifasini Student dasturidagi **Sinfni ochish** tugmasi orqali oching: kamera uchun localhost yoki HTTPS talab qilinadi. Kamera bo‘lmasa yoki ruxsat berilmasa, sahifada sabab ko‘rsatiladi.
+
 ## O‘chirish himoyasi
 
 O‘rnatish va olib tashlash Windows administrator ruxsatini talab qiladi. Dastur Program Files ichiga o‘rnatiladi. O‘quvchilarga **Standard user** hisobini bering va administrator parolini bermang. Sinf paroli Windows administrator parolidan boshqa bo‘lsin.
